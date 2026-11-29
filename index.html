@@ -14,11 +14,22 @@
 
     <aside class="sidebar">
         <div class="logo"><i data-lucide="wrench"></i> Taller Multimarca</div>
+        <div style="padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); margin-bottom: 0.5rem;">
+            <label style="font-size: 0.75rem; color: var(--text-muted); display:block; margin-bottom: 0.25rem;">Rol Activo (Permisos)</label>
+            <select id="select-rol-activo" style="width: 100%; padding: 0.4rem; border-radius: 6px; background: var(--bg-main); color: var(--text-main); border: 1px solid var(--border);">
+                <option value="Dueno">Dueño (Acceso Total)</option>
+                <option value="Asesor">Asesor</option>
+                <option value="Mecanico">Mecánico</option>
+                <option value="Almacenista">Almacenista</option>
+                <option value="Cliente">Cliente</option>
+            </select>
+        </div>
         <nav class="menu">
             <button class="nav-btn active" data-tab="clientes"><i data-lucide="users"></i> Clientes</button>
             <button class="nav-btn" data-tab="motocicletas"><i data-lucide="bike"></i> Motocicletas</button>
             <button class="nav-btn" data-tab="ordenes"><i data-lucide="clipboard-list"></i> Órdenes de Trabajo</button>
             <button class="nav-btn" data-tab="catalogo"><i data-lucide="book-open"></i> Catálogo</button>
+            <button class="nav-btn" data-tab="reportes"><i data-lucide="bar-chart-3"></i> Reportes</button>
         </nav>
     </aside>
 
@@ -69,7 +80,7 @@
                 <div class="table-container">
                     <table>
                         <thead>
-                            <tr><th>ID</th><th>Motocicleta</th><th>Mecánico</th><th>Servicio</th><th>Estado</th></tr>
+                            <tr><th>ID</th><th>Motocicleta</th><th>Mecánico</th><th>Servicio</th><th>Estado</th><th>Acciones y Excepciones</th></tr>
                         </thead>
                         <tbody id="tbl-ordenes"></tbody>
                     </table>
@@ -81,17 +92,32 @@
         <section id="catalogo" class="tab-content">
             <div class="topbar">
                 <h1>Catálogo General</h1>
+                <div style="display:flex; gap:0.5rem;">
+                    <button id="btn-open-cat-stock" class="btn btn-accent" style="width: auto;">+ Stock Repuesto</button>
+                    <button id="btn-open-cat-mec" class="btn" style="width: auto;">+ Mecánico</button>
+                    <button id="btn-open-cat-rep" class="btn" style="width: auto;">+ Nuevo Repuesto</button>
+                    <button id="btn-open-cat-srv" class="btn" style="width: auto;">+ Servicio</button>
+                </div>
             </div>
             <div class="card">
                 <div class="table-container">
                     <table>
                         <thead>
-                            <tr><th>Tipo</th><th>Descripción</th><th>Precio</th></tr>
+                            <tr><th>Tipo</th><th>Descripción</th><th>Detalle / Precio</th></tr>
                         </thead>
                         <tbody id="tbl-catalogo"></tbody>
                     </table>
                 </div>
             </div>
+        </section>
+
+        <!-- PESTAÑA REPORTES -->
+        <section id="reportes" class="tab-content">
+            <div class="topbar">
+                <h1>Reportes e Indicadores del Taller</h1>
+                <button id="btn-refresh-reportes" class="btn" style="width: auto;"><i data-lucide="refresh-cw"></i> Actualizar</button>
+            </div>
+            <div id="reportes-dashboard"></div>
         </section>
     </main>
 

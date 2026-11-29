@@ -5,6 +5,7 @@ export const OrdenForm = {
     lineasCount: 0,
     motocicletasCache: [],
     mecanicosCache: [],
+    serviciosCache: [],
 
     render() {
         return `
@@ -42,7 +43,7 @@ export const OrdenForm = {
                         </div>
 
                         <h3 style="font-size:0.95rem; margin: 1rem 0 0.5rem 0; color: var(--primary);">
-                            Líneas de Servicio & Repuestos
+                            Líneas de Servicio (Repuestos asignados automáticamente)
                         </h3>
                         <div id="lineas-container"></div>
                         
@@ -57,7 +58,6 @@ export const OrdenForm = {
         `;
     },
 
-    // ⚡ FUNCIÓN PARA ACTUALIZAR DESPLEGABLES CON LA CACHÉ
     updateMecanicosSelects() {
         document.querySelectorAll('.linea-mecanico').forEach(select => {
             const valorActual = select.value;
@@ -79,17 +79,22 @@ export const OrdenForm = {
         const container = document.getElementById('lineas-container');
         const lineaId = this.lineasCount;
 
+        const opcionesServicios = (this.serviciosCache && this.serviciosCache.length > 0)
+            ? this.serviciosCache.map(s => `<option value="${s.codigo}">${s.codigo} - ${s.nombre}</option>`).join('')
+            : `
+                <option value="PREV-01">PREV-01 - Mantenimiento preventivo</option>
+                <option value="COR-01">COR-01 - Reparación de frenos</option>
+                <option value="COR-02">COR-02 - Reparación de motor</option>
+                <option value="AJU-01">AJU-01 - Ajuste rápido</option>
+            `;
+
         const html = `
             <div class="linea-item" id="linea-${lineaId}">
                 <button type="button" class="btn-remove-linea" onclick="document.getElementById('linea-${lineaId}').remove()">&times;</button>
                 <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
                     <div class="form-group">
                         <label>Tipo de Servicio</label>
-                        <select class="linea-codigo" required>
-                            <option value="PREV-01">Preventivo (Garantía 30 días / 1.000 km)</option>
-                            <option value="CORR-01">Correctivo (Garantía 90 días / 3.000 km / Req. Cotización)</option>
-                            <option value="AJUS-01">Ajuste rápido (&lt; 30 min / Sin fila)</option>
-                        </select>
+                        <select class="linea-servicio" required>${opcionesServicios}</select>
                     </div>
                     <div class="form-group">
                         <label>Mecánico Asignado</label>
@@ -105,8 +110,6 @@ export const OrdenForm = {
             </div>
         `;
         container?.insertAdjacentHTML('beforeend', html);
-
-        // Actualizar el select recién creado con la lista de mecánicos
         this.updateMecanicosSelects();
     },
 
@@ -170,17 +173,17 @@ export const OrdenForm = {
 
             const lineasElementos = document.querySelectorAll('.linea-item');
             const lineas = Array.from(lineasElementos).map(item => ({
-                codigoServicio: item.querySelector('.linea-codigo').value,
+                codigoServicio: item.querySelector('.linea-servicio').value,
                 mecanicoId: parseInt(item.querySelector('.linea-mecanico').value || 1),
-                diagnostico: item.querySelector('.linea-diag').value || '',
-                repuestos: []
+                diagnostico: item.querySelector('.linea-diag').value || ''
             }));
 
+            const authExt = document.getElementById('orden-auth-ext').value.trim();
             const dto = {
                 clienteId: parseInt(document.getElementById('orden-cliente-select').value),
                 motocicletaId: parseInt(document.getElementById('orden-moto-select').value),
                 kilometrajeIngreso: parseInt(document.getElementById('orden-km-ingreso').value),
-                numeroAutorizacionExterna: document.getElementById('orden-auth-ext').value || '',
+                numeroAutorizacionExterna: authExt === '' ? null : authExt,
                 lineas: lineas
             };
 
@@ -191,7 +194,7 @@ export const OrdenForm = {
                 e.target.reset();
                 if (onSuccess) onSuccess();
             } catch (err) {
-                alert('Error al generar la orden.');
+                alert(`Error al generar la orden: ${err.message}`);
             }
         });
     }
